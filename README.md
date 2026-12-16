@@ -1,9 +1,10 @@
-# Suwayomi-WebUI
+# Suwayomi-WebUI-Pi
 
-This is the repository of the default client of [Suwayomi-Server](https://github.com/Suwayomi/Suwayomi-Server).
+Suwayomi-WebUI-Pi is an independently maintained fork of [Suwayomi-WebUI](https://github.com/Suwayomi/Suwayomi-WebUI) focused on use with [Suwayomi-Server-Pi](https://github.com/byancar/Suwayomi-Server-Pi) on **ARM64 (AArch64)** devices, especially Orange Pi boards running 64-bit Linux.
 
-The server has this web app bundled by default and is able to automatically update to the latest versions.
-Thus, there is no need to manually download any builds unless you want to host the app yourself instead of having it hosted by the Suwayomi-Server.
+This fork complements the original WebUI and does not replace it. [Suwayomi-Server](https://github.com/Suwayomi/Suwayomi-Server) bundles the original WebUI by default. Cloning this repository does not change the interface served by your installation.
+
+A [daily workflow](.github/workflows/sync-upstream.yml) keeps `master` in sync with the original repository and opens a pull request for review before upstream changes reach `release/orangepi`.
 
 ## Features
 
