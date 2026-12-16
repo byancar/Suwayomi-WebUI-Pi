@@ -253,6 +253,34 @@ export type GetCategoriesBaseQuery = {
     };
 };
 
+export type GetLibraryIndexQueryVariables = Exact<{
+    order?: Array<Types.CategoryOrderInput> | Types.CategoryOrderInput | null | undefined;
+}>;
+
+export type GetLibraryIndexQuery = {
+    __typename: 'Query';
+    categories: {
+        __typename: 'CategoryNodeList';
+        nodes: Array<{
+            __typename: 'CategoryType';
+            id: number;
+            name: string;
+            default: boolean;
+            order: number;
+            isDefaultCategory: boolean;
+            meta: Array<{ __typename: 'CategoryMetaType'; categoryId: number; key: string; value: string }>;
+        }>;
+    };
+    mangas: {
+        __typename: 'MangaNodeList';
+        nodes: Array<{
+            __typename: 'MangaType';
+            id: number;
+            categories: { __typename: 'CategoryNodeList'; nodes: Array<{ __typename: 'CategoryType'; id: number }> };
+        }>;
+    };
+};
+
 export type GetCategoriesLibraryQueryVariables = Exact<{
     after?: string | null | undefined;
     before?: string | null | undefined;
@@ -2727,6 +2755,73 @@ export type GetMangasBaseQuery = {
             hasPreviousPage: boolean;
             startCursor: string | null;
         };
+    };
+};
+
+export type GetLibraryGridQueryVariables = Exact<{
+    filter?: Types.MangaFilterInput | null | undefined;
+}>;
+
+export type GetLibraryGridQuery = {
+    __typename: 'Query';
+    mangas: {
+        __typename: 'MangaNodeList';
+        nodes: Array<{
+            __typename: 'MangaType';
+            genre: Array<string>;
+            lastFetchedAt: string | null;
+            inLibraryAt: string;
+            status: Types.MangaStatus;
+            artist: string | null;
+            author: string | null;
+            description: string | null;
+            id: number;
+            title: string;
+            thumbnailUrl: string | null;
+            thumbnailUrlLastFetched: string | null;
+            inLibrary: boolean;
+            initialized: boolean;
+            sourceId: string;
+            unreadCount: number;
+            downloadCount: number;
+            bookmarkCount: number;
+            hasDuplicateChapters: boolean;
+            meta: Array<{ __typename: 'MangaMetaType'; mangaId: number; key: string; value: string }>;
+            source: {
+                __typename: 'SourceType';
+                id: string;
+                name: string;
+                displayName: string;
+                lang: string;
+                iconUrl: string;
+            } | null;
+            trackRecords: {
+                __typename: 'TrackRecordNodeList';
+                totalCount: number;
+                nodes: Array<{ __typename: 'TrackRecordType'; id: number; trackerId: number }>;
+            };
+            chapters: { __typename: 'ChapterNodeList'; totalCount: number };
+            firstUnreadChapter: {
+                __typename: 'ChapterType';
+                id: number;
+                sourceOrder: number;
+                isRead: boolean;
+                mangaId: number;
+                chapterNumber: number;
+                name: string;
+                scanlator: string | null;
+            } | null;
+            lastReadChapter: { __typename: 'ChapterType'; id: number; sourceOrder: number; lastReadAt: string } | null;
+            latestReadChapter: {
+                __typename: 'ChapterType';
+                id: number;
+                sourceOrder: number;
+                lastReadAt: string;
+            } | null;
+            latestFetchedChapter: { __typename: 'ChapterType'; id: number; fetchedAt: string } | null;
+            latestUploadedChapter: { __typename: 'ChapterType'; id: number; uploadDate: string } | null;
+            highestNumberedChapter: { __typename: 'ChapterType'; id: number; chapterNumber: number } | null;
+        }>;
     };
 };
 

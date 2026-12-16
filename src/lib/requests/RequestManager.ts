@@ -86,8 +86,8 @@ import type {
     GetKoSyncStatusQueryVariables,
     GetLastUpdateTimestampQuery,
     GetLastUpdateTimestampQueryVariables,
-    GetMangasLibraryQuery,
-    GetMangasLibraryQueryVariables,
+    GetLibraryGridQuery,
+    GetLibraryGridQueryVariables,
     GetMangaToMigrateQuery,
     GetMangaToMigrateQueryVariables,
     GetMangaToMigrateToFetchMutation,
@@ -267,10 +267,11 @@ import {
     UPDATE_MANGAS,
     UPDATE_MANGAS_CATEGORIES,
 } from '@/lib/graphql/manga/MangaMutation.ts';
-import { GET_MANGA_TO_MIGRATE, GET_MANGA_TRACK_RECORDS, GET_MANGAS_LIBRARY } from '@/lib/graphql/manga/MangaQuery.ts';
+import { GET_MANGA_TO_MIGRATE, GET_MANGA_TRACK_RECORDS, GET_LIBRARY_GRID } from '@/lib/graphql/manga/MangaQuery.ts';
 import {
     GET_CATEGORIES_BASE,
     GET_CATEGORIES_LIBRARY,
+    GET_LIBRARY_INDEX,
     GET_CATEGORIES_SETTINGS,
 } from '@/lib/graphql/category/CategoryQuery.ts';
 import {
@@ -3120,7 +3121,15 @@ export class RequestManager {
             GQLMethod.MUTATION,
             CREATE_CATEGORY,
             { input },
-            { refetchQueries: [GET_CATEGORIES_BASE, GET_CATEGORIES_LIBRARY, GET_CATEGORIES_SETTINGS], ...options },
+            {
+                refetchQueries: [
+                    GET_CATEGORIES_BASE,
+                    GET_LIBRARY_INDEX,
+                    GET_CATEGORIES_LIBRARY,
+                    GET_CATEGORIES_SETTINGS,
+                ],
+                ...options,
+            },
         );
     }
 
@@ -3131,7 +3140,7 @@ export class RequestManager {
             GQLMethod.USE_MUTATION,
             UPDATE_CATEGORY_ORDER,
             undefined,
-            { refetchQueries: [GET_CATEGORIES_BASE, GET_CATEGORIES_LIBRARY], ...options },
+            { refetchQueries: [GET_CATEGORIES_BASE, GET_LIBRARY_INDEX, GET_CATEGORIES_LIBRARY], ...options },
         );
 
         const wrappedMutate = (mutateOptions: Parameters<typeof mutate>[0]) => {
@@ -3193,10 +3202,10 @@ export class RequestManager {
     public useGetCategoryMangas(
         id: number,
         isDefault: boolean,
-        options?: QueryHookOptions<GetMangasLibraryQuery, GetMangasLibraryQueryVariables>,
-    ): AbortableApolloUseQueryResponse<GetMangasLibraryQuery, GetMangasLibraryQueryVariables> {
+        options?: QueryHookOptions<GetLibraryGridQuery, GetLibraryGridQueryVariables>,
+    ): AbortableApolloUseQueryResponse<GetLibraryGridQuery, GetLibraryGridQueryVariables> {
         return this.useGetMangas(
-            GET_MANGAS_LIBRARY,
+            GET_LIBRARY_GRID,
             {
                 filter: {
                     inLibrary: { equalTo: true },

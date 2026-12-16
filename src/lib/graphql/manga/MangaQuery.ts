@@ -178,6 +178,18 @@ export const GET_MANGAS_BASE = gql`
 `;
 
 // returns the current manga from the database
+export const GET_LIBRARY_GRID = gql`
+    ${MANGA_LIBRARY_FIELDS}
+
+    query GET_LIBRARY_GRID($filter: MangaFilterInput) {
+        mangas(filter: $filter) {
+            nodes {
+                ...MANGA_LIBRARY_FIELDS
+            }
+        }
+    }
+`;
+
 export const GET_MANGAS_LIBRARY = gql`
     ${MANGA_LIBRARY_FIELDS}
     ${PAGE_INFO}

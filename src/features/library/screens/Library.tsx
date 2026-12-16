@@ -19,10 +19,9 @@ import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
-import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { TabPanel } from '@/base/components/tabs/TabPanel.tsx';
 import { LibraryToolbarMenu } from '@/features/library/components/LibraryToolbarMenu.tsx';
-import { LibraryMangaGrid } from '@/features/library/components/LibraryMangaGrid.tsx';
+import { LibraryMangaGrid, LibrarySkeleton } from '@/features/library/components/LibraryMangaGrid.tsx';
 import { AppbarSearch } from '@/base/components/AppbarSearch.tsx';
 import { UpdateChecker } from '@/features/updates/components/UpdateChecker.tsx';
 import { SyncButton } from '@/features/sync/components/SyncButton.tsx';
@@ -35,17 +34,14 @@ import { TabsMenu } from '@/base/components/tabs/TabsMenu.tsx';
 import { TabsWrapper } from '@/base/components/tabs/TabsWrapper.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import type {
-    GetCategoriesLibraryQuery,
-    GetCategoriesLibraryQueryVariables,
-    GetMangasCountQuery,
-    GetMangasCountQueryVariables,
+    GetLibraryIndexQuery,
+    GetLibraryIndexQueryVariables,
     MangaChapterStatFieldsFragment,
 } from '@/lib/graphql/generated/graphql.ts';
-import { GET_CATEGORIES_LIBRARY } from '@/lib/graphql/category/CategoryQuery.ts';
+import { GET_LIBRARY_INDEX } from '@/lib/graphql/category/CategoryQuery.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { MANGA_CHAPTER_STAT_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
 import { useMetadataServerSettings } from '@/features/settings/services/ServerSettingsMetadata.ts';
-import { GET_MANGAS_COUNT } from '@/lib/graphql/manga/MangaQuery.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { useAppAction } from '@/features/navigation-bar/hooks/useAppAction.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
@@ -77,20 +73,30 @@ export function Library() {
         error: tabsError,
         loading: areCategoriesLoading,
         refetch: refetchCategories,
-    } = requestManager.useGetCategories<GetCategoriesLibraryQuery, GetCategoriesLibraryQueryVariables>(
-        GET_CATEGORIES_LIBRARY,
-    );
-    const tabsData = categoriesResponse?.categories.nodes.filter(
-        (category) => !category.isDefaultCategory || category.mangas.totalCount > 0,
-    );
-    const tabs = tabsData ?? STABLE_EMPTY_ARRAY;
-
-    const librarySizeResponse = requestManager.useGetMangas<GetMangasCountQuery, GetMangasCountQueryVariables>(
-        GET_MANGAS_COUNT,
-        { condition: { inLibrary: true } },
-    );
-
-    const librarySize = librarySizeResponse.data?.mangas.totalCount ?? 0;
+    } = requestManager.useGetCategories<GetLibraryIndexQuery, GetLibraryIndexQueryVariables>(GET_LIBRARY_INDEX);
+    const { tabs, librarySize } = useMemo(() => {
+        const counts = new Map<number, number>();
+        const entries = categoriesResponse?.mangas.nodes ?? [];
+        let uncategorized = 0;
+        for (const entry of entries) {
+            if (!entry.categories.nodes.length) {
+                uncategorized += 1;
+            }
+            for (const { id } of entry.categories.nodes) {
+                counts.set(id, (counts.get(id) ?? 0) + 1);
+            }
+        }
+        const categories = categoriesResponse?.categories.nodes ?? [];
+        return {
+            librarySize: entries.length,
+            tabs: categories
+                .map((category) => ({
+                    ...category,
+                    mangas: { totalCount: category.isDefaultCategory ? uncategorized : (counts.get(category.id) ?? 0) },
+                }))
+                .filter((category) => !category.isDefaultCategory || category.mangas.totalCount > 0),
+        };
+    }, [categoriesResponse]);
 
     const [tabSearchParam, setTabSearchParam] = useQueryParam(SearchParam.TAB, NumberParam);
     const [query] = useQueryParam(SearchParam.QUERY, StringParam);
@@ -252,26 +258,18 @@ export function Library() {
         setTabSearchParam(newTab);
     };
 
-    if (tabsError != null || librarySizeResponse.error) {
+    if (tabsError && !categoriesResponse) {
         return (
             <EmptyViewAbsoluteCentered
                 message={t`Unable to load data`}
-                messageExtra={tabsError?.message ?? librarySizeResponse.error?.message}
-                retry={() => {
-                    if (tabsError) {
-                        refetchCategories().catch(defaultPromiseErrorHandler('Library::refetchCategories'));
-                    }
-
-                    if (librarySizeResponse.error) {
-                        librarySizeResponse.refetch().catch(defaultPromiseErrorHandler('Library::refetchLibrarySize'));
-                    }
-                }}
+                messageExtra={tabsError.message}
+                retry={() => refetchCategories().catch(defaultPromiseErrorHandler('Library::refetchCategories'))}
             />
         );
     }
 
-    if (areCategoriesLoading || librarySizeResponse.loading) {
-        return <LoadingPlaceholder />;
+    if (areCategoriesLoading && !categoriesResponse) {
+        return <LibrarySkeleton />;
     }
 
     if (tabs.length === 0) {
@@ -288,7 +286,7 @@ export function Library() {
                     mangas={mangas}
                     message={mangaError ? t`Could not load manga` : t`Your library is empty`}
                     messageExtra={mangaError?.message}
-                    isLoading={mangaLoading}
+                    isLoading={mangaLoading && !categoryMangaResponse}
                     selectedMangaIds={selectedItemIds}
                     isSelectModeActive={isSelectModeActive}
                     handleSelection={handleSelect}
@@ -329,7 +327,7 @@ export function Library() {
                             mangas={mangas}
                             message={mangaError ? t`Could not load manga` : t`The category is empty`}
                             messageExtra={mangaError?.message}
-                            isLoading={mangaLoading}
+                            isLoading={mangaLoading && !categoryMangaResponse}
                             selectedMangaIds={selectedItemIds}
                             isSelectModeActive={isSelectModeActive}
                             handleSelection={handleSelect}

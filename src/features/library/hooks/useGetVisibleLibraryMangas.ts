@@ -308,7 +308,8 @@ const useSortedMangas = <Manga extends MangaIdInfo & TMangasFilter & TMangaSort>
 
     const sortedMangasUpdatedReferences = useMemo(() => {
         if (haveMangasChanged) {
-            return sortedMangas.map((sortedManga) => mangas.find((manga) => manga.id === sortedManga.id)!);
+            const byId = new Map(mangas.map((manga) => [manga.id, manga]));
+            return sortedMangas.map((manga) => byId.get(manga.id)!);
         }
 
         return sortedMangas;

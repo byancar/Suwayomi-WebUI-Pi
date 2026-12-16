@@ -11,6 +11,7 @@ import { PAGE_INFO } from '@/lib/graphql/common/Fragments.ts';
 import {
     CATEGORY_BASE_FIELDS,
     CATEGORY_LIBRARY_FIELDS,
+    CATEGORY_META_FIELDS,
     CATEGORY_SETTING_FIELDS,
 } from '@/lib/graphql/category/CategoryFragments.ts';
 import { MANGA_LIBRARY_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
@@ -46,6 +47,32 @@ export const GET_CATEGORIES_BASE = gql`
                 ...PAGE_INFO
             }
             totalCount
+        }
+    }
+`;
+
+export const GET_LIBRARY_INDEX = gql`
+    ${CATEGORY_BASE_FIELDS}
+    ${CATEGORY_META_FIELDS}
+
+    query GET_LIBRARY_INDEX($order: [CategoryOrderInput!]) {
+        categories(order: $order) {
+            nodes {
+                ...CATEGORY_BASE_FIELDS
+                meta {
+                    ...CATEGORY_META_FIELDS
+                }
+            }
+        }
+        mangas(filter: { inLibrary: { equalTo: true } }) {
+            nodes {
+                id
+                categories {
+                    nodes {
+                        id
+                    }
+                }
+            }
         }
     }
 `;

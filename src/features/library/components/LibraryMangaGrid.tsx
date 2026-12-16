@@ -6,6 +6,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import Skeleton from '@mui/material/Skeleton';
+import Box from '@mui/material/Box';
+import { MANGA_COVER_ASPECT_RATIO } from '@/features/manga/Manga.constants.ts';
 import React, { useLayoutEffect } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import type { IMangaGridProps } from '@/features/manga/components/MangaGrid.tsx';
@@ -19,6 +22,35 @@ interface LibraryMangaGridProps
         Pick<IMangaGridProps, 'retry' | 'message' | 'messageExtra'> {
     showFilteredOutMessage: boolean;
     isLoading: boolean;
+}
+
+export function LibrarySkeleton() {
+    const {
+        settings: { gridLayout, mangaGridItemWidth },
+    } = useMetadataServerSettings();
+    const list = gridLayout === GridLayout.List;
+    return (
+        <Box
+            role="status"
+            aria-busy="true"
+            sx={{
+                display: 'grid',
+                p: 1,
+                gap: 1,
+                gridTemplateColumns: list
+                    ? '1fr'
+                    : `repeat(auto-fit, minmax(min(100%, ${mangaGridItemWidth * 0.8}px), 1fr))`,
+            }}
+        >
+            {Array.from({ length: 12 }, (_, index) => (
+                <Skeleton
+                    key={index}
+                    variant="rounded"
+                    sx={list ? { height: 72 } : { aspectRatio: MANGA_COVER_ASPECT_RATIO, height: 'auto' }}
+                />
+            ))}
+        </Box>
+    );
 }
 
 const loadMoreNoop = () => undefined;
@@ -41,6 +73,10 @@ export const LibraryMangaGrid: React.FC<LibraryMangaGridProps> = ({
             document.body.style.overflowY = 'auto';
         };
     }, []);
+
+    if (gridProps.isLoading && !gridProps.mangas.length) {
+        return <LibrarySkeleton />;
+    }
 
     return (
         <MangaGrid

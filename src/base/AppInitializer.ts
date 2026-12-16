@@ -125,7 +125,24 @@ export class AppInitializer {
             {
                 key: 'fetchExtensionList',
                 required: false,
-                setup: () => requestManager.getExtensionListFetch().response,
+                setup: async () => {
+                    if (window.location.pathname.endsWith('/library')) {
+                        await new Promise<void>((resolve) => {
+                            const observer = new MutationObserver(() => {
+                                if (document.querySelector('a[href*="/manga/"]')) {
+                                    observer.disconnect();
+                                    resolve();
+                                }
+                            });
+                            window.setTimeout(() => {
+                                observer.disconnect();
+                                resolve();
+                            }, 6000);
+                            observer.observe(document.body, { childList: true, subtree: true });
+                        });
+                    }
+                    return requestManager.getExtensionListFetch().response;
+                },
             },
             /*
              * Creates permanent subscriptions to always have the latest data.

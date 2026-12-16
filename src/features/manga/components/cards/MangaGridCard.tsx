@@ -105,6 +105,7 @@ export const MangaGridCard = memo(
                             }}
                         >
                             <SpinnerImage
+                                lazy
                                 alt={title}
                                 src={Mangas.getThumbnailUrl(manga)}
                                 imgSx={

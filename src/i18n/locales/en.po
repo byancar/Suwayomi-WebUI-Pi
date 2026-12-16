@@ -2993,6 +2993,10 @@ msgstr "or"
 msgid "Orange Juice"
 msgstr "Orange Juice"
 
+#: src/features/settings/Settings.constants.ts
+msgid "Orange Pi (Custom)"
+msgstr "Orange Pi (Custom)"
+
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Original size"
 msgstr "Original size"
@@ -4302,12 +4306,6 @@ msgstr "Uploading"
 msgid "URL"
 msgstr "URL"
 
-#: src/features/settings/Settings.constants.ts
-msgid "Use a custom WebUI.\n"
-"To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
-msgstr "Use a custom WebUI.\n"
-"To use a custom WebUI replace the content of the \"webUI\" directory in the root directory on the server with the files of the custom WebUI"
-
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Use SOCKS proxy"
 msgstr "Use SOCKS proxy"
@@ -4319,6 +4317,10 @@ msgstr "Use the default WebUI"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Use the FlareSolverr response in case the server runs into a Cloudflare challenge while FlareSolverr does not and is therefore unable to solve the challenge (does not work for images)"
 msgstr "Use the FlareSolverr response in case the server runs into a Cloudflare challenge while FlareSolverr does not and is therefore unable to solve the challenge (does not work for images)"
+
+#: src/features/settings/Settings.constants.ts
+msgid "Use the installed Orange Pi WebUI on Suwayomi-Server-Pi. Select WebUI and restart the server to return to the original interface."
+msgstr "Use the installed Orange Pi WebUI on Suwayomi-Server-Pi. Select WebUI and restart the server to return to the original interface."
 
 #: src/features/settings/Settings.constants.ts
 msgid "Use the latest features and help us get them ready for a stable release."

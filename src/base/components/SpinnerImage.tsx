@@ -29,6 +29,7 @@ import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 export interface SpinnerImageProps {
     shouldLoad?: boolean;
+    lazy?: boolean;
 
     src: string;
     alt: string;
@@ -86,6 +87,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
     const [imgLoadRetryKey, setImgLoadRetryKey] = useState(0);
     const [isLoading, setIsLoading] = useState<boolean>();
     const [hasError, setHasError] = useState(false);
+    const [seen, setSeen] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
 
     const previousSrc = usePrevious(src);
@@ -107,7 +109,12 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
 
     useIntersectionObserver(
         loadingIndicatorRef,
-        useCallback((entries) => setIsVisible(entries[0].isIntersecting), []),
+        useCallback((entries) => {
+            setIsVisible(entries[0].isIntersecting);
+            if (entries[0].isIntersecting) {
+                setSeen(true);
+            }
+        }, []),
     );
 
     useEffect(() => {
@@ -120,7 +127,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
             hasError && previousRetryKeyPrefix !== undefined && previousRetryKeyPrefix !== retryKeyPrefix;
         const isRetry = isLocalRetry || isGlobalRetry;
 
-        const finalShouldLoad = shouldLoad || isRetry;
+        const finalShouldLoad = (shouldLoad && (!props.lazy || seen)) || isRetry;
 
         if (showMissingImageIcon || !finalShouldLoad || isLoadedAndSrcUnchanged) {
             return () => {};
@@ -174,7 +181,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
         return () => {
             abortRequest();
         };
-    }, [src, imgLoadRetryKey, retryKeyPrefix, showMissingImageIcon, shouldLoad]);
+    }, [src, imgLoadRetryKey, retryKeyPrefix, showMissingImageIcon, shouldLoad, props.lazy, props.lazy && seen]);
 
     return (
         <>
