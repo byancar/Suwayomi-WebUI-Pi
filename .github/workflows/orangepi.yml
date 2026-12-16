@@ -1,0 +1,66 @@
+name: Publish Orange Pi WebUI
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/orangepi]
+    paths-ignore: ['**/*.md', '.github/workflows/sync-upstream.yml']
+permissions:
+  contents: read
+concurrency:
+  group: webui-pi
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'byancar/Suwayomi-WebUI-Pi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+      - name: Build static client
+        run: pnpm run build
+      - name: Check and package the site
+        run: |
+          set -euo pipefail
+          test -s build/index.html
+          test -n "$(find build -name '*.js' -size +0c -print -quit)"
+          grep -q 'Orange Pi' build/index.html
+          echo "r$(git rev-list HEAD --count)" > build/revision
+          echo "$GITHUB_SHA" > build/orangepi-version.txt
+          (cd build && zip -q -r ../Suwayomi-WebUI-Pi.zip .)
+          unzip -tq Suwayomi-WebUI-Pi.zip
+          sha256sum Suwayomi-WebUI-Pi.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webui-pi
+          path: |
+            Suwayomi-WebUI-Pi.zip
+            SHA256SUMS
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/release/orangepi'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: webui-pi
+      - name: Publish versioned assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          tag="orangepi-${GITHUB_SHA:0:12}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Orange Pi WebUI ${GITHUB_SHA:0:12}" --notes "Extract the ZIP into webUI-Pi and select Custom in the Pi server. See README for setup and rollback." \
+            Suwayomi-WebUI-Pi.zip SHA256SUMS

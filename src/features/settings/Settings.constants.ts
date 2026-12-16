@@ -144,8 +144,8 @@ const WEB_UI_FLAVOR_TO_TRANSLATION: { [flavor in WebUiFlavor]: SelectSettingValu
         disclaimer: msg`After changing this setting go to the "About" page and check for a webUI update and install it`,
     },
     [WebUiFlavor.Custom]: {
-        text: msg`Custom`,
-        description: msg`Use a custom WebUI.\nTo use a custom WebUI replace the content of the "webUI" directory in the root directory on the server with the files of the custom WebUI`,
+        text: msg`Orange Pi (Custom)`,
+        description: msg`Use the installed Orange Pi WebUI on Suwayomi-Server-Pi. Select WebUI and restart the server to return to the original interface.`,
     },
 };
 export const WEB_UI_FLAVOR_SELECT_VALUES: SelectSettingValue<WebUiFlavor>[] = WEB_UI_FLAVORS.map((flavor) => [
