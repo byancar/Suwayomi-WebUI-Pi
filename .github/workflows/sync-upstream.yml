@@ -12,6 +12,7 @@ permissions:
 concurrency: upstream-sync
 jobs:
   sync:
+    if: github.repository == 'byancar/Suwayomi-WebUI-Pi'
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
