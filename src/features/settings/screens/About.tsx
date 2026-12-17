@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import { PI_SERVER, PI_WEBUI, piTag, piVersion } from '@/features/settings/piRelease.ts';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -37,16 +38,16 @@ export function About() {
         loading: isCheckingForServerUpdate,
         refetch: checkForServerUpdate,
         error: serverUpdateCheckError,
-    } = requestManager.useCheckForServerUpdate();
+    } = requestManager.useCheckForServerUpdate({ skip: !!piTag });
     const {
         data: webUIUpdateData,
         loading: isCheckingForWebUIUpdate,
         refetch: checkForWebUIUpdate,
         error: orgWebUIUpdateCheckError,
-    } = requestManager.useCheckForWebUIUpdate();
+    } = requestManager.useCheckForWebUIUpdate({ skip: !!piTag });
     const webUIUpdateCheckError = orgWebUIUpdateCheckError || webUIUpdateData?.checkForWebUIUpdate.tag === '';
 
-    const { data: webUIUpdateStatusData } = requestManager.useGetWebUIUpdateStatus();
+    const { data: webUIUpdateStatusData } = requestManager.useGetWebUIUpdateStatus({ skip: !!piTag });
     const { state: webUIUpdateState, progress: webUIUpdateProgress } = webUIUpdateStatusData?.getWebUIUpdateStatus ?? {
         state: UpdateState.Idle,
         progress: 0,
@@ -91,15 +92,19 @@ export function About() {
                     <ListItemText
                         primary={t`Server version`}
                         secondary={
-                            <VersionInfo
-                                version={aboutServer.version}
-                                isCheckingForUpdate={isCheckingForServerUpdate}
-                                isUpdateAvailable={isServerUpdateAvailable}
-                                updateCheckError={serverUpdateCheckError}
-                                checkForUpdate={checkForServerUpdate}
-                                downloadAsLink
-                                url={selectedServerChannelInfo?.url ?? ''}
-                            />
+                            piTag ? (
+                                aboutServer.version
+                            ) : (
+                                <VersionInfo
+                                    version={aboutServer.version}
+                                    isCheckingForUpdate={isCheckingForServerUpdate}
+                                    isUpdateAvailable={isServerUpdateAvailable}
+                                    updateCheckError={serverUpdateCheckError}
+                                    checkForUpdate={checkForServerUpdate}
+                                    downloadAsLink
+                                    url={selectedServerChannelInfo?.url ?? ''}
+                                />
+                            )
                         }
                     />
                 </ListItem>
@@ -120,26 +125,40 @@ export function About() {
                 }
             >
                 <ListItem>
-                    <ListItemText primary={t`WebUI channel`} secondary={aboutWebUI.channel.toLocaleUpperCase()} />
+                    <ListItemText
+                        primary={t`WebUI channel`}
+                        secondary={piTag ? 'Orange Pi' : aboutWebUI.channel.toLocaleUpperCase()}
+                    />
                 </ListItem>
                 <ListItem>
                     <ListItemText
                         primary={t`WebUI version`}
                         secondary={
-                            <VersionInfo
-                                version={aboutWebUI.tag}
-                                isCheckingForUpdate={isCheckingForWebUIUpdate}
-                                isUpdateAvailable={isWebUIUpdateAvailable}
-                                updateCheckError={webUIUpdateCheckError}
-                                checkForUpdate={checkForWebUIUpdate}
-                                triggerUpdate={() =>
-                                    requestManager
-                                        .updateWebUI()
-                                        .response.catch(defaultPromiseErrorHandler('About::updateWebUI'))
-                                }
-                                progress={webUIUpdateProgress}
-                                updateState={webUIUpdateState}
-                            />
+                            piTag ? (
+                                <a
+                                    href={`${PI_WEBUI}/releases/tag/${piTag}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={{ color: 'inherit' }}
+                                >
+                                    {piVersion}
+                                </a>
+                            ) : (
+                                <VersionInfo
+                                    version={aboutWebUI.tag}
+                                    isCheckingForUpdate={isCheckingForWebUIUpdate}
+                                    isUpdateAvailable={isWebUIUpdateAvailable}
+                                    updateCheckError={webUIUpdateCheckError}
+                                    checkForUpdate={checkForWebUIUpdate}
+                                    triggerUpdate={() =>
+                                        requestManager
+                                            .updateWebUI()
+                                            .response.catch(defaultPromiseErrorHandler('About::updateWebUI'))
+                                    }
+                                    progress={webUIUpdateProgress}
+                                    updateState={webUIUpdateState}
+                                />
+                            )
                         }
                     />
                 </ListItem>
@@ -152,11 +171,18 @@ export function About() {
                     </ListSubheader>
                 }
             >
-                <ListItemLink to={aboutServer.github} target="_blank" rel="noreferrer">
-                    <ListItemText primary={t`GitHub Server`} secondary={aboutServer.github} />
+                <ListItemLink to={piTag ? PI_SERVER : aboutServer.github} target="_blank" rel="noreferrer">
+                    <ListItemText primary={t`GitHub Server`} secondary={piTag ? PI_SERVER : aboutServer.github} />
                 </ListItemLink>
-                <ListItemLink to="https://github.com/Suwayomi/Suwayomi-WebUI" target="_blank" rel="noreferrer">
-                    <ListItemText primary={t`GitHub WebUI`} secondary="https://github.com/Suwayomi/Suwayomi-WebUI" />
+                <ListItemLink
+                    to={piTag ? PI_WEBUI : 'https://github.com/Suwayomi/Suwayomi-WebUI'}
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <ListItemText
+                        primary={t`GitHub WebUI`}
+                        secondary={piTag ? PI_WEBUI : 'https://github.com/Suwayomi/Suwayomi-WebUI'}
+                    />
                 </ListItemLink>
                 <ListItemLink to={aboutServer.discord} target="_blank" rel="noreferrer">
                     <ListItemText primary={t`Discord`} secondary={aboutServer.discord} />

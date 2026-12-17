@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import { piVersion } from '@/features/settings/piRelease.ts';
 import { useLingui } from '@lingui/react/macro';
 import { Collapsable } from '@/base/components/Collapsable.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
@@ -311,8 +312,8 @@ export const DebugInformation = () => {
         () => ({
             About: {
                 WebUI: {
-                    Version: aboutWebUI?.tag,
-                    Channel: aboutWebUI?.channel,
+                    Version: piVersion ?? aboutWebUI?.tag,
+                    Channel: piVersion ? 'Orange Pi' : aboutWebUI?.channel,
                     'Update timestamp': aboutWebUI?.updateTimestamp
                         ? dayjs(Number(aboutWebUI.updateTimestamp)).toISOString()
                         : '-',
