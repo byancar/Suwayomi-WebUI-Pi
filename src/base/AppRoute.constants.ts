@@ -58,6 +58,7 @@ export const AppRoutes = {
                 match: 'reader',
                 path: '/settings/reader',
             },
+            housekeeping: { match: 'housekeeping', path: '/settings/housekeeping' },
             library: {
                 match: 'library',
                 path: '/settings/library',

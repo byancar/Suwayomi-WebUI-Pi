@@ -69,6 +69,7 @@ const { ExtensionInfo } = loadable(
 );
 const { Updates } = loadable(() => import('@/features/updates/screens/Updates.tsx'), lazyLoadFallback);
 const { History } = loadable(() => import('@/features/history/screens/History.tsx'), lazyLoadFallback);
+const { Housekeeping } = loadable(() => import('@/features/housekeeping/Housekeeping.tsx'), lazyLoadFallback);
 const { LibrarySettings } = loadable(() => import('@/features/library/screens/LibrarySettings.tsx'), lazyLoadFallback);
 const { DownloadSettings } = loadable(
     () => import('@/features/downloads/screens/DownloadSettings.tsx'),
@@ -244,6 +245,7 @@ const MainApp = () => {
                             <Route index element={<SettingsIndex />} />
                             <Route path={AppRoutes.settings.children.categories.match} element={<CategorySettings />} />
                             <Route path={AppRoutes.settings.children.reader.match} element={<GlobalReaderSettings />} />
+                            <Route path={AppRoutes.settings.children.housekeeping.match} element={<Housekeeping />} />
                             <Route path={AppRoutes.settings.children.library.match}>
                                 <Route index element={<LibrarySettings />} />
                                 <Route

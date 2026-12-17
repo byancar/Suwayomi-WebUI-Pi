@@ -7,6 +7,7 @@
  */
 
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import CleaningServicesOutlinedIcon from '@mui/icons-material/CleaningServicesOutlined';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import type { ListProps } from '@mui/material/List';
 import List from '@mui/material/List';
@@ -38,6 +39,11 @@ const SETTING_MENU_ITEMS = [
     { to: AppRoutes.settings.children.appearance.path, icon: <PaletteIcon />, label: msg`Appearance` },
     { to: AppRoutes.settings.children.reader.path, icon: <AutoStoriesIcon />, label: msg`Reader` },
     { to: AppRoutes.settings.children.library.path, icon: <CollectionsOutlinedBookmarkIcon />, label: msg`Library` },
+    {
+        to: AppRoutes.settings.children.housekeeping.path,
+        icon: <CleaningServicesOutlinedIcon />,
+        label: msg`Housekeeping`,
+    },
     { to: AppRoutes.settings.children.download.path, icon: <GetAppOutlinedIcon />, label: msg`Downloads` },
     { to: AppRoutes.settings.children.images.path, icon: <ImageIcon />, label: msg`Images` },
     { to: AppRoutes.settings.children.tracking.path, icon: <SyncIcon />, label: msg`Tracking` },
