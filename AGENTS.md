@@ -1,24 +1,9 @@
 ## Pull Request Guidelines
 
-When preparing a pull request, follow the existing PR template (`.github/pull_request_template.md`).
-
-- Do not duplicate, rewrite, or modify the checklist defined in the PR template.
-- Follow the template as the source of truth.
-- Prepare the contribution and provide the information needed for the human to complete the checklist.
-- Review your own changes and run relevant tests.
-- The human must independently write the PR description.
-- Remind the human to complete the PR template checklist personally.
-
-### Human Responsibilities
-
-Some checklist items require personal human judgment and cannot be completed by an AI agent.
-
-- Never check boxes that require personal human confirmation.
-- Never claim that the human has reviewed, understood, tested, or approved something on their behalf.
-- Never respond to code review feedback as though you were the human.
-- Leave all human-confirmation checkboxes unchecked.
-
-**Principle:** The agent assists with implementation and preparation. The human is responsible for personal review, understanding, verification, declarations, and approval.
+- AI-assisted contributions are welcome. Agents may draft descriptions, open authorized pull requests and respond to feedback.
+- Use the English template in `.github/pull_request_template.md`. Explain what changed, why it matters and how it was tested.
+- Review the diff, run relevant checks and report any gaps. Include screenshots for visual changes when available.
+- Never attribute reviews, tests or approvals to someone who did not perform them.
 
 ## Bug Reports
 
