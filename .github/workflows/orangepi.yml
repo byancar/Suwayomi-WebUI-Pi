@@ -26,7 +26,10 @@ jobs:
         with:
           version: 11.1.2
       - name: Build static client
-        run: pnpm run build
+        run: |
+          export VITE_PI_SHA="$GITHUB_SHA"
+          export VITE_PI_REVISION="r$(git rev-list HEAD --count)"
+          pnpm run build
       - name: Check and package the site
         run: |
           set -euo pipefail

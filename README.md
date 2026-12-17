@@ -8,6 +8,8 @@ A [daily workflow](.github/workflows/sync-upstream.yml) keeps `master` in sync w
 
 ## Orange Pi WebUI
 
+Open **About** in a published Pi build to see its release tag, revision and links to both forks. The server version is reported independently by the connected server.
+
 The [Pi server images](https://github.com/byancar/Suwayomi-Server-Pi/tree/release/orangepi/orangepi) include a verified build of [Suwayomi-WebUI-Pi](https://github.com/byancar/Suwayomi-WebUI-Pi) alongside the standard client. The first Pi bundle is [r3611](https://github.com/byancar/Suwayomi-WebUI-Pi/releases/tag/orangepi-eb9a52e15448). Both clients use the same server, library and accounts. The choice applies to everyone using this server.
 
 1. From the Pi server's `orangepi` directory, run `docker compose pull suwayomi` and `docker compose up -d suwayomi`. Keep the existing data mounts. If you already use a different custom client, set `ORANGEPI_WEBUI_DIR=` in your Compose `.env` before upgrading to keep using it.

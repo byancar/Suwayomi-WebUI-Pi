@@ -17,7 +17,8 @@ interface ViteTypeOptions {
 interface ImportMetaEnv {
     readonly VITE_SERVER_URL_DEFAULT: string;
     readonly VITE_SUBPATH?: string;
-    // more env variables...
+    readonly VITE_PI_SHA?: string;
+    readonly VITE_PI_REVISION?: string;
 }
 
 interface ImportMeta {
