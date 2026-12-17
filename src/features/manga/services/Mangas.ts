@@ -142,8 +142,10 @@ export class Mangas {
         return mangas.filter(Mangas.isPartiallyRead);
     }
 
-    static getThumbnailUrl(manga: Partial<MangaThumbnailInfo>): string {
-        const url = UrlUtil.addParams(manga.thumbnailUrl ?? '', {
+    static getThumbnailUrl(manga: Partial<MangaThumbnailInfo>, gridPreview = false): string {
+        const path = manga.thumbnailUrl ?? '';
+        const url = UrlUtil.addParams(path, {
+            preview: gridPreview && /^\/api\/v1\/manga\/\d+\/thumbnail$/.test(path) ? '320' : undefined,
             fetchedAt: manga.thumbnailUrlLastFetched,
             sourceId: manga.sourceId,
         });

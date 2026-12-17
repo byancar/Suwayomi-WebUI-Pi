@@ -107,7 +107,7 @@ export const MangaGridCard = memo(
                             <SpinnerImage
                                 lazy
                                 alt={title}
-                                src={Mangas.getThumbnailUrl(manga)}
+                                src={Mangas.getThumbnailUrl(manga, true)}
                                 imgSx={
                                     inLibraryIndicator && isInLibrary
                                         ? {
