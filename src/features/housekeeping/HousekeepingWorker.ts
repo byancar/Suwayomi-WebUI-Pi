@@ -8,6 +8,6 @@
 
 import { diagnose, type Entry } from '@/features/housekeeping/diagnose.ts';
 
-self.onmessage = ({ data }: MessageEvent<Entry[]>) => {
-    self.postMessage(diagnose(data));
+self.onmessage = ({ data }: MessageEvent<{ entries: Entry[]; days: number }>) => {
+    self.postMessage(diagnose(data.entries, data.days));
 };
