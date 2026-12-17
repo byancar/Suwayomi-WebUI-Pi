@@ -692,6 +692,10 @@ msgstr "Bookmark selected"
 msgid "Bookmarked"
 msgstr "Bookmarked"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Bookmarks"
+msgstr "Bookmarks"
+
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Both"
 msgstr "Both"
@@ -790,6 +794,7 @@ msgstr "Can't migrate an entry to itself"
 #: src/features/category/components/CategorySelect.tsx
 #: src/features/category/components/CreateOrEditCategoryDialog.tsx
 #: src/features/downloads/components/DownloadQueueChapterCard.tsx
+#: src/features/housekeeping/Housekeeping.tsx
 #: src/features/manga/components/details/MangaNotes.tsx
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -909,6 +914,10 @@ msgstr "Chapter transition warning"
 msgid "Chapters"
 msgstr "Chapters"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Check alternative titles"
+msgstr "Check alternative titles"
+
 #: src/features/library/screens/LibraryDuplicates.tsx
 msgid "Check description"
 msgstr "Check description"
@@ -1003,6 +1012,10 @@ msgstr "Comic"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Compact grid"
 msgstr "Compact grid"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Compare versions"
+msgstr "Compare versions"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Compatible"
@@ -1631,6 +1644,7 @@ msgid "Downloading"
 msgstr "Downloading"
 
 #: src/features/downloads/screens/DownloadSettings.tsx
+#: src/features/housekeeping/Housekeeping.tsx
 #: src/features/navigation-bar/NavigationBar.constants.ts
 #: src/features/settings/screens/Settings.tsx
 msgid "Downloads"
@@ -1647,6 +1661,10 @@ msgstr "Dune"
 #: src/features/library/components/LibraryOptionsPanel.tsx
 msgid "Duplicate chapters"
 msgstr "Duplicate chapters"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Duplicate title groups"
+msgstr "Duplicate title groups"
 
 #: src/features/library/screens/LibraryDuplicates.tsx
 #: src/features/library/screens/LibrarySettings.tsx
@@ -2068,6 +2086,10 @@ msgstr "Hide entries already in library"
 msgid "Hide history"
 msgstr "Hide history"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Highest chapter"
+msgstr "Highest chapter"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Hikari connection pool"
 msgstr "Hikari connection pool"
@@ -2091,6 +2113,11 @@ msgstr "Horizontal"
 #: src/features/reader/hotkeys/settings/components/RecordHotkey.tsx
 msgid "Hotkey already exists"
 msgstr "Hotkey already exists"
+
+#: src/features/housekeeping/Housekeeping.tsx
+#: src/features/settings/screens/Settings.tsx
+msgid "Housekeeping"
+msgstr "Housekeeping"
 
 #: src/features/downloads/components/DownloadAheadSetting.tsx
 msgid "How many chapters should get downloaded while reading."
@@ -2405,9 +2432,17 @@ msgstr "legacy backups are not supported!"
 msgid "Library"
 msgstr "Library"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Library changed. Scan again."
+msgstr "Library changed. Scan again."
+
 #: src/features/backup/Backup.constants.ts
 msgid "Library entries"
 msgstr "Library entries"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Library health"
+msgstr "Library health"
 
 #: src/features/manga/Manga.constants.ts
 msgid "Licensed"
@@ -2538,6 +2573,14 @@ msgstr "Manga item width"
 msgid "Manga thumbnail as background"
 msgstr "Manga thumbnail as background"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Manga with repeated chapter numbers"
+msgstr "Manga with repeated chapter numbers"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Manga without chapters"
+msgstr "Manga without chapters"
+
 #: src/features/tracker/Tracker.constants.ts
 msgid "Manhua"
 msgstr "Manhua"
@@ -2612,6 +2655,10 @@ msgstr "Match the library search even with typos or words in a different order, 
 msgid "Matches"
 msgstr "Matches"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Matching titles may be different translations or editions."
+msgstr "Matching titles may be different translations or editions."
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Maximum log file size"
 msgstr "Maximum log file size"
@@ -2633,6 +2680,7 @@ msgid "Merging"
 msgstr "Merging"
 
 #: src/features/browse/screens/Browse.tsx
+#: src/features/housekeeping/Housekeeping.tsx
 #: src/features/manga/components/MangaToolbarMenu.tsx
 #: src/features/manga/Manga.constants.ts
 #: src/features/migration/components/MigrationOptionsDialog.tsx
@@ -2808,6 +2856,10 @@ msgstr "No match found"
 msgid "No pages found"
 msgstr "No pages found"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "No results"
+msgstr "No results"
+
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "No sources available to migrate to"
 msgstr "No sources available to migrate to"
@@ -2940,6 +2992,7 @@ msgstr "Only works if the current chapter plus the next chapter are already down
 msgid "OPDS"
 msgstr "OPDS"
 
+#: src/features/housekeeping/Housekeeping.tsx
 #: src/features/reader/services/ReaderControls.ts
 msgid "Open"
 msgstr "Open"
@@ -3151,6 +3204,10 @@ msgstr "Quick settings"
 msgid "Random"
 msgstr "Random"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Read"
+msgstr "Read"
+
 #: src/features/reader/settings/screens/GlobalReaderSettings.tsx
 #: src/features/settings/screens/Settings.tsx
 msgid "Reader"
@@ -3200,6 +3257,7 @@ msgid "Red"
 msgstr "Red"
 
 #: src/features/app-updates/components/WebUIUpdateChecker.tsx
+#: src/features/housekeeping/Housekeeping.tsx
 msgid "Refresh"
 msgstr "Refresh"
 
@@ -3309,6 +3367,10 @@ msgstr "Retry all"
 msgid "Retry errored pages"
 msgstr "Retry errored pages"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Review possible duplicates and missing information. Scanning never changes your library."
+msgstr "Review possible duplicates and missing information. Scanning never changes your library."
+
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 #: src/features/reader/settings/general/components/ReaderSettingSafeAreaInset.tsx
 msgid "Right"
@@ -3363,9 +3425,21 @@ msgstr "Saving theme changes…"
 msgid "Scale type"
 msgstr "Scale type"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Scan failed. Please try again."
+msgstr "Scan failed. Please try again."
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Scan library"
+msgstr "Scan library"
+
 #: src/features/chapter/components/ChapterExcludeSanlatorsFilter.tsx
 msgid "Scanlator"
 msgstr "Scanlator"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Scanned"
+msgstr "Scanned"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Schema"
@@ -4154,6 +4228,7 @@ msgstr "Unable to load client settings"
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/history/screens/History.tsx
 #: src/features/history/screens/HistorySettings.tsx
+#: src/features/housekeeping/Housekeeping.tsx
 #: src/features/library/screens/Library.tsx
 #: src/features/library/screens/LibraryDuplicates.tsx
 #: src/features/library/screens/LibrarySettings.tsx
@@ -4194,6 +4269,14 @@ msgstr "Unable to load sources"
 #: src/base/AppInitializer.ts
 msgid "Unable to load user settings"
 msgstr "Unable to load user settings"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Unable to start migration"
+msgstr "Unable to start migration"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Uncategorized manga"
+msgstr "Uncategorized manga"
 
 #: src/features/migration/MigrationManager.ts
 #: src/features/settings/screens/ServerSettings.tsx
@@ -4359,6 +4442,10 @@ msgstr "Version"
 #: src/features/reader/settings/layout/components/ReaderSettingTapZoneInvertMode.tsx
 msgid "Vertical"
 msgstr "Vertical"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "View details"
+msgstr "View details"
 
 #: src/features/settings/Settings.constants.ts
 msgid "VUI"
