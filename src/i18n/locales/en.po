@@ -918,6 +918,10 @@ msgstr "Chapters"
 msgid "Check alternative titles"
 msgstr "Check alternative titles"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Check chapter gaps"
+msgstr "Check chapter gaps"
+
 #: src/features/library/screens/LibraryDuplicates.tsx
 msgid "Check description"
 msgstr "Check description"
@@ -1104,6 +1108,10 @@ msgstr "Could not add extension store"
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not add manga to library!"
 msgstr "Could not add manga to library!"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Could not check all chapters"
+msgstr "Could not check all chapters"
 
 #: src/features/manga/hooks/useManageMangaLibraryState.tsx
 msgid "Could not check for duplicated manga in your library.\n"
@@ -2087,6 +2095,10 @@ msgid "Hide history"
 msgstr "Hide history"
 
 #: src/features/housekeeping/Housekeeping.tsx
+msgid "Hide until leaving Housekeeping"
+msgstr "Hide until leaving Housekeeping"
+
+#: src/features/housekeeping/Housekeeping.tsx
 msgid "Highest chapter"
 msgstr "Highest chapter"
 
@@ -2745,6 +2757,18 @@ msgstr "Minute"
 msgid "Misc"
 msgstr "Misc"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Missing author or genres"
+msgstr "Missing author or genres"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Missing cover URL"
+msgstr "Missing cover URL"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Missing source information"
+msgstr "Missing source information"
+
 #. placeholder {0}: entry.missingChapters
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx
 msgid "Missing: {0}"
@@ -2836,6 +2860,10 @@ msgstr "No chapters matching filter"
 msgid "No downloads"
 msgstr "No downloads"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "No gaps between whole chapter numbers"
+msgstr "No gaps between whole chapter numbers"
+
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/manga/components/MangaGrid.tsx
 #: src/features/source/browse/screens/SourceMangas.tsx
@@ -2855,6 +2883,10 @@ msgstr "No match found"
 #: src/features/reader/viewer/ReaderChapterViewer.tsx
 msgid "No pages found"
 msgstr "No pages found"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "No recorded reading progress"
+msgstr "No recorded reading progress"
 
 #: src/features/housekeeping/Housekeeping.tsx
 msgid "No results"
@@ -3124,6 +3156,10 @@ msgstr "Popular"
 msgid "Port"
 msgstr "Port"
 
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Possible gaps in whole chapter numbers"
+msgstr "Possible gaps in whole chapter numbers"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "PostgreSQL"
 msgstr "PostgreSQL"
@@ -3225,6 +3261,10 @@ msgstr "Reader width"
 #: src/features/reader/settings/layout/components/ReaderSettingReadingDirection.tsx
 msgid "Reading direction"
 msgstr "Reading direction"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Reading inactivity (days)"
+msgstr "Reading inactivity (days)"
 
 #: src/features/reader/overlay/navigation/desktop/quick-settings/components/ReaderNavBarDesktopReadingMode.tsx
 #: src/features/reader/settings/layout/components/ReaderSettingReadingMode.tsx
@@ -3338,6 +3378,10 @@ msgstr "Restore"
 #: src/features/backup/screens/Backup.tsx
 msgid "Restore Backup"
 msgstr "Restore Backup"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Restore hidden results"
+msgstr "Restore hidden results"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Restoring"
@@ -3728,6 +3772,10 @@ msgstr "Shows a dialog in case the version got updated. This dialog will be show
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Shows a dialog in case the version of the server has changed"
 msgstr "Shows a dialog in case the version of the server has changed"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Similar titles (spacing or accents)"
+msgstr "Similar titles (spacing or accents)"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Simple Login"
@@ -4282,6 +4330,10 @@ msgstr "Uncategorized manga"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Understood"
 msgstr "Understood"
+
+#: src/features/housekeeping/Housekeeping.tsx
+msgid "Unfinished reading inactive for at least {days} days"
+msgstr "Unfinished reading inactive for at least {days} days"
 
 #: src/features/extension/Extensions.constants.ts
 msgid "Uninstall"

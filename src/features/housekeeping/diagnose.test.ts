@@ -7,12 +7,39 @@
  */
 
 import assert from 'node:assert/strict';
-import { diagnose, type Entry } from '@/features/housekeeping/diagnose.ts';
+import { chapterGaps, diagnose, type Entry } from '@/features/housekeeping/diagnose.ts';
 
 function entry(id: number, title: string): Entry {
-    return { id, title, categories: { nodes: [{ id: 1 }] }, chapters: { totalCount: 2 }, hasDuplicateChapters: false };
+    return {
+        id,
+        title,
+        author: 'Author',
+        genre: ['Drama'],
+        source: { id: '1' },
+        thumbnailUrl: 'cover',
+        unreadCount: 1,
+        lastReadChapter: null,
+        categories: { nodes: [{ id: 1 }] },
+        chapters: { totalCount: 2 },
+        hasDuplicateChapters: false,
+    };
 }
-assert.deepEqual(diagnose([]), { titles: [], chapters: [], empty: [], uncategorized: [] });
+
+assert.ok(Object.values(diagnose([])).every((groups) => !groups.length));
+assert.deepEqual(chapterGaps([-1, 0, 1, 2, 2, 2.5, 4, 9]), ['3', '[5 - 8]']);
+assert.deepEqual(chapterGaps([10, 11, 11]), []);
+const old = { ...entry(1, 'Cafe noir'), lastReadChapter: { lastReadAt: '86400' } };
+const fresh = { ...entry(2, 'Caf\u00e9Noir'), unreadCount: 2, source: null, author: null, thumbnailUrl: null };
+const insights = diagnose([old, fresh], 90, 91 * 86400000);
+assert.deepEqual(insights.similar, [[old, fresh]]);
+assert.deepEqual(insights.paused, [[old]]);
+assert.deepEqual(insights.never, [[fresh]]);
+assert.deepEqual(insights.metadata, [[fresh]]);
+assert.deepEqual(insights.missingSource, [[fresh]]);
+assert.deepEqual(insights.missingCover, [[fresh]]);
+assert.deepEqual(diagnose([old], 180, 91 * 86400000).paused, []);
+assert.deepEqual(diagnose([{ ...old, unreadCount: 0 }], 30, 91 * 86400000).paused, []);
+
 const names = [
     'Été!',
     'été',

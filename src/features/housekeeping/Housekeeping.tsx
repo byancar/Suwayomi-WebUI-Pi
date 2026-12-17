@@ -13,6 +13,8 @@ import gql from 'graphql-tag';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import List from '@mui/material/List';
@@ -28,7 +30,7 @@ import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { MANGA_MIGRATION_FIELDS } from '@/lib/graphql/manga/MangaFragments.ts';
 import type { MangaMigrationFieldsFragment } from '@/lib/graphql/generated/graphql.ts';
-import type { Entry, Report } from '@/features/housekeeping/diagnose.ts';
+import { chapterGaps, type Entry, type Report } from '@/features/housekeeping/diagnose.ts';
 
 const PAGE_SIZE = 250;
 const RESULTS = 20;
@@ -38,6 +40,16 @@ const SCAN = gql`
             nodes {
                 id
                 title
+                author
+                genre
+                thumbnailUrl
+                source {
+                    id
+                }
+                unreadCount
+                lastReadChapter {
+                    lastReadAt
+                }
                 hasDuplicateChapters
                 chapters {
                     totalCount
@@ -80,6 +92,42 @@ type Detail = MangaMigrationFieldsFragment & {
     bookmarkCount: number;
 };
 
+const NUMBERS = gql`
+    query HousekeepingNumbers($id: Int!) {
+        chapters(condition: { mangaId: $id }) {
+            totalCount
+            nodes {
+                chapterNumber
+            }
+        }
+    }
+`;
+
+function NumberCheck({ id }: { id: number }) {
+    const { t } = useLingui();
+    const [enabled, setEnabled] = useState(false);
+    const { data, error, loading } = requestManager.useGetChapters<
+        { chapters: { nodes: { chapterNumber: number }[]; totalCount: number } },
+        { id: number }
+    >(NUMBERS, { id }, { skip: !enabled, fetchPolicy: 'no-cache' });
+    if (!enabled) {
+        return <Button onClick={() => setEnabled(true)}>{t`Check chapter gaps`}</Button>;
+    }
+    if (loading) {
+        return <LinearProgress />;
+    }
+    if (error || !data || data.chapters.nodes.length !== data.chapters.totalCount) {
+        return <Alert severity="warning">{t`Could not check all chapters`}</Alert>;
+    }
+    const gaps = chapterGaps(data.chapters.nodes.map((chapter) => chapter.chapterNumber));
+    return (
+        <Typography variant="body2">
+            {gaps.length ? t`Possible gaps in whole chapter numbers` : t`No gaps between whole chapter numbers`}{' '}
+            {gaps.join(', ')}
+        </Typography>
+    );
+}
+
 function Comparison({ group }: { group: Entry[] }) {
     const { t } = useLingui();
     const [failed, setFailed] = useState(false);
@@ -116,6 +164,7 @@ function Comparison({ group }: { group: Entry[] }) {
                         <Typography>
                             {t`Downloads`} {manga.downloadCount} · {t`Bookmarks`} {manga.bookmarkCount}
                         </Typography>
+                        <NumberCheck id={manga.id} />
                         <Button component={Link} to={AppRoutes.manga.path(manga.id)}>{t`Open`}</Button>
                         <Button
                             onClick={() => Mangas.migrate([manga.id]).catch(() => setFailed(true))}
@@ -127,10 +176,20 @@ function Comparison({ group }: { group: Entry[] }) {
     );
 }
 
+const keyFor = (key: keyof Report, group: Entry[]) => [key, ...group.map((item) => item.id)].join(':');
+
 export function Housekeeping() {
     const { t } = useLingui();
     useAppTitle(t`Housekeeping`);
+    const [days, setDays] = useState(90);
+    const [ignored, setIgnored] = useState<string[]>([]);
     const labels = {
+        similar: t`Similar titles (spacing or accents)`,
+        never: t`No recorded reading progress`,
+        paused: t`Unfinished reading inactive for at least ${days} days`,
+        metadata: t`Missing author or genres`,
+        missingSource: t`Missing source information`,
+        missingCover: t`Missing cover URL`,
         titles: t`Duplicate title groups`,
         chapters: t`Manga with repeated chapter numbers`,
         empty: t`Manga without chapters`,
@@ -197,7 +256,7 @@ export function Housekeeping() {
                     worker.onmessage = ({ data }: MessageEvent<Report>) => resolve(data);
                     worker.onerror = reject;
                     worker.onmessageerror = reject;
-                    worker.postMessage(entries);
+                    worker.postMessage({ entries, days });
                 });
                 if (!signal.aborted) {
                     setReport(result);
@@ -216,11 +275,42 @@ export function Housekeeping() {
             }
         }
     };
-    const groups = report?.[section] ?? [];
+    const hidden = new Set(ignored);
+    const visible = (key: keyof Report) =>
+        !hidden.size ? (report?.[key] ?? []) : (report?.[key] ?? []).filter((group) => !hidden.has(keyFor(key, group)));
+    const groups = visible(section);
     return (
         <Stack spacing={2} sx={{ p: 2, maxWidth: 960, mx: 'auto' }}>
             <Typography variant="h6">{t`Library health`}</Typography>
             <Typography color="text.secondary">{t`Review possible duplicates and missing information. Scanning never changes your library.`}</Typography>
+            <TextField
+                select
+                size="small"
+                disabled={busy}
+                label={t`Reading inactivity (days)`}
+                value={days}
+                onChange={(event) => {
+                    setDays(Number(event.target.value));
+                    setReport(undefined);
+                    setIgnored([]);
+                }}
+            >
+                {[30, 90, 180, 365].map((value) => (
+                    <MenuItem value={value} key={value}>
+                        {value}
+                    </MenuItem>
+                ))}
+            </TextField>
+            {ignored.length > 0 && (
+                <Button
+                    onClick={() => {
+                        setIgnored([]);
+                        setPage(1);
+                    }}
+                >
+                    {t`Restore hidden results`} ({ignored.length})
+                </Button>
+            )}
             <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 {busy ? (
                     <Button
@@ -258,13 +348,13 @@ export function Housekeeping() {
                                     }}
                                 >
                                     <ListItemText primary={labels[key]} />
-                                    <Chip size="small" label={report[key].length} />
+                                    <Chip size="small" label={visible(key).length} />
                                 </ListItemButton>
                             ))}
                         </List>
                     </Paper>
                     <Typography variant="subtitle1">{labels[section]}</Typography>
-                    {section === 'titles' && (
+                    {(section === 'titles' || section === 'similar') && (
                         <Typography variant="body2">{t`Matching titles may be different translations or editions.`}</Typography>
                     )}
                     {!groups.length && <Typography>{t`No results`}</Typography>}
@@ -283,7 +373,23 @@ export function Housekeeping() {
                                     />
                                     {group.length > 1 && <Chip label={group.length} />}
                                 </ListItemButton>
-                                {expanded === id && <Comparison group={group} />}
+                                {expanded === id && (
+                                    <>
+                                        <Comparison group={group} />
+                                        <Button
+                                            onClick={() => {
+                                                setIgnored((previous) => [...previous, keyFor(section, group)]);
+                                                setExpanded(undefined);
+                                                setPage(
+                                                    Math.max(
+                                                        1,
+                                                        Math.min(page, Math.ceil((groups.length - 1) / RESULTS)),
+                                                    ),
+                                                );
+                                            }}
+                                        >{t`Hide until leaving Housekeeping`}</Button>
+                                    </>
+                                )}
                             </Box>
                         );
                     })}
