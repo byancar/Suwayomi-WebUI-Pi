@@ -6,6 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import { recordError } from '@/lib/ErrorLog.ts';
 import { ErrorLink } from '@apollo/client/link/error';
 import { SetContextLink } from '@apollo/client/link/context';
 import type { ErrorLike, Observable } from '@apollo/client';
@@ -346,6 +347,7 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
 
     private createErrorLink() {
         return new ErrorLink(({ error, operation, forward }) => {
+            recordError(operation.operationName ?? 'GraphQL', error);
             if (this.isRateLimitError(error)) {
                 this.addRateLimit(
                     this.getRateLimitOrigin(operation),

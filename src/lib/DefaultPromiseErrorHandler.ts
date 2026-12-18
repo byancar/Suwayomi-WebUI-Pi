@@ -6,9 +6,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+import { recordError } from '@/lib/ErrorLog.ts';
 export const defaultPromiseErrorHandler =
     (name: string, allowProd: boolean = false) =>
     (error: any) => {
+        recordError(name, error);
         if (!allowProd && import.meta.env.PROD) {
             return;
         }

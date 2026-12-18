@@ -3546,3 +3546,15 @@ msgstr "Transferir"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "SyncYomi enabled"
 msgstr "SyncYomi ativado"
+
+msgid "Clear log"
+msgstr "Limpar registro"
+
+msgid "WebUI error log"
+msgstr "Registro de erros da WebUI"
+
+msgid "The last 100 errors in this tab are cleared on reload."
+msgstr "Os 100 erros mais recentes desta aba são apagados ao recarregar a página."
+
+msgid "No errors recorded."
+msgstr "Nenhum erro registrado."
