@@ -3270,3 +3270,15 @@ msgid "Improves performance, but may cause issues for some installations where d
 msgstr ""
 "Melhora o desempenho, mas pode causar problemas em algumas instalações onde "
 "os dados não podem ser lidos do banco de dados"
+
+msgid "Clear log"
+msgstr "Limpar registro"
+
+msgid "WebUI error log"
+msgstr "Registro de erros da WebUI"
+
+msgid "The last 100 errors in this tab are cleared on reload."
+msgstr "Os 100 erros mais recentes desta aba são apagados ao recarregar a página."
+
+msgid "No errors recorded."
+msgstr "Nenhum erro registrado."

@@ -962,6 +962,10 @@ msgstr "Clear cache"
 msgid "Clear cookies and cache"
 msgstr "Clear cookies and cache"
 
+#: src/features/settings/components/ErrorLog.tsx
+msgid "Clear log"
+msgstr "Clear log"
+
 #: src/features/manga/components/details/MangaNotes.tsx
 msgid "Clear notes"
 msgstr "Clear notes"
@@ -2860,6 +2864,10 @@ msgstr "No chapters matching filter"
 msgid "No downloads"
 msgstr "No downloads"
 
+#: src/features/settings/components/ErrorLog.tsx
+msgid "No errors recorded."
+msgstr "No errors recorded."
+
 #: src/features/housekeeping/Housekeeping.tsx
 msgid "No gaps between whole chapter numbers"
 msgstr "No gaps between whole chapter numbers"
@@ -4062,6 +4070,10 @@ msgstr "The following sources are not installed:"
 msgid "The following trackers are not logged in:"
 msgstr "The following trackers are not logged in:"
 
+#: src/features/settings/components/ErrorLog.tsx
+msgid "The last 100 errors in this tab are cleared on reload."
+msgstr "The last 100 errors in this tab are cleared on reload."
+
 #: src/features/settings/Settings.constants.ts
 msgid "The login will be handled by the client."
 msgstr "The login will be handled by the client."
@@ -4527,6 +4539,10 @@ msgstr "WebUI"
 #: src/features/settings/screens/About.tsx
 msgid "WebUI channel"
 msgstr "WebUI channel"
+
+#: src/features/settings/components/ErrorLog.tsx
+msgid "WebUI error log"
+msgstr "WebUI error log"
 
 #: src/features/migration/MigrationManager.ts
 msgid "WebUI must be kept open. Migration can't be resumed"

@@ -18,12 +18,13 @@ import { ListItemLink } from '@/base/components/lists/ListItemLink.tsx';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { UpdateState } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
-import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
+import { EmptyView } from '@/base/components/feedback/EmptyView.tsx';
 import { VersionInfo } from '@/features/app-updates/components/VersionInfo.tsx';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { epochToDate } from '@/base/utils/DateHelper.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { DebugInformation } from '@/features/settings/components/DebugInformation.tsx';
+import { ErrorLog } from '@/features/settings/components/ErrorLog.tsx';
 import Stack from '@mui/material/Stack';
 
 export function About() {
@@ -59,11 +60,14 @@ export function About() {
 
     if (error) {
         return (
-            <EmptyViewAbsoluteCentered
-                message={t`Unable to load data`}
-                messageExtra={getErrorMessage(error)}
-                retry={() => refetch().catch(defaultPromiseErrorHandler('About::refetch'))}
-            />
+            <Stack sx={{ px: 2 }}>
+                <ErrorLog />
+                <EmptyView
+                    message={t`Unable to load data`}
+                    messageExtra={getErrorMessage(error)}
+                    retry={() => refetch().catch(defaultPromiseErrorHandler('About::refetch'))}
+                />
+            </Stack>
         );
     }
 
@@ -196,6 +200,7 @@ export function About() {
                 }
             >
                 <Stack sx={{ px: 2, py: 1 }}>
+                    <ErrorLog />
                     <DebugInformation />
                 </Stack>
             </List>
