@@ -28,7 +28,9 @@ function publish(next: LogEntry[]) {
 export const clearErrors = () => publish([]);
 
 export function recordError(source: string, error: unknown) {
-    if (error instanceof Error && error.name === 'AbortError') {return;}
+    if (error instanceof Error && error.name === 'AbortError') {
+        return;
+    }
     const value = error instanceof Error ? error.message : error;
     const text = typeof value === 'string' ? value : 'Unknown error';
     const message = text
