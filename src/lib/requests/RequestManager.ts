@@ -356,7 +356,6 @@ import { KO_SYNC_LOGIN, KO_SYNC_LOGOUT } from '@/lib/graphql/koreader/KoreaderSy
 import { GET_KO_SYNC_STATUS } from '@/lib/graphql/koreader/KoreaderSyncQuery.ts';
 import { ImageCache } from '@/lib/service-worker/ImageCache.ts';
 import { Sources } from '@/features/source/services/Sources.ts';
-import uniqBy from 'lodash/fp/uniqBy';
 import { EXTENSION_STORE_FIELDS } from '@/lib/graphql/extension/store/ExtensionStoreFragments.ts';
 import { ADD_EXTENSION_STORE, REMOVE_EXTENSION_STORE } from '@/lib/graphql/extension/store/ExtensionStoreMutation.ts';
 import { assertIsDefined } from '@/base/Asserts.ts';
@@ -3656,17 +3655,29 @@ export class RequestManager {
             options,
         );
 
+        const updates = result.data?.chapters.nodes;
         useEffect(() => {
+            if (!updates?.length) {
+                return;
+            }
+
+            const mangaIds = new Set(updates.map((chapter) => chapter.mangaId));
             this.graphQLClient.client.refetchQueries({
                 updateCache(cache) {
-                    uniqBy('mangaId', result.data?.chapters.nodes).forEach((chapter) => {
-                        Object.keys((cache as InMemoryCache).extract().ROOT_QUERY as object)
-                            .filter((key) => key.includes('chapters') && key.includes(`mangaId":${chapter.mangaId}`))
-                            .forEach((key) => cache.evict({ fieldName: key }));
+                    const root = (cache as InMemoryCache).extract().ROOT_QUERY;
+                    Object.keys(root ?? {}).forEach((key) => {
+                        if (!key.startsWith('chapters:') && !key.startsWith('chapters(')) {
+                            return;
+                        }
+
+                        const match = /"mangaId":(\d+)\b/.exec(key);
+                        if (match && mangaIds.has(Number(match[1]))) {
+                            cache.evict({ fieldName: key });
+                        }
                     });
                 },
             });
-        }, [result]);
+        }, [updates]);
 
         return {
             ...result,

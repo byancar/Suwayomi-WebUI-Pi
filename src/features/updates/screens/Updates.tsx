@@ -17,7 +17,7 @@ import { SyncButton } from '@/features/sync/components/SyncButton.tsx';
 import { StyledGroupedVirtuoso } from '@/base/components/virtuoso/StyledGroupedVirtuoso.tsx';
 import { StyledGroupHeader } from '@/base/components/virtuoso/StyledGroupHeader.tsx';
 import { StyledGroupItemWrapper } from '@/base/components/virtuoso/StyledGroupItemWrapper.tsx';
-import { dateTimeFormatter, epochToDate, getDateString } from '@/base/utils/DateHelper.ts';
+import { dateTimeFormatter } from '@/base/utils/DateHelper.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
@@ -26,9 +26,6 @@ import { Chapters } from '@/features/chapter/services/Chapters.ts';
 import { useAppTitleAndAction } from '@/features/navigation-bar/hooks/useAppTitleAndAction.ts';
 import { GROUPED_VIRTUOSO_Z_INDEX } from '@/lib/virtuoso/Virtuoso.constants.ts';
 import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
-import mapValues from 'lodash/fp/mapValues';
-import difference from 'lodash/fp/difference';
-import uniqBy from 'lodash/fp/uniqBy';
 import { OffsetComponentWithContainer } from '@/base/components/OffsetComponent.tsx';
 import { useElementSize } from '@mantine/hooks';
 
@@ -57,54 +54,19 @@ export const Updates: React.FC = () => {
 
     const [prevUpdateEntriesCount, setPrevUpdateEntriesCount] = useState(0);
 
-    const [firstUnreadUpdatesByGroup, otherUpdatesByMangaByGroup] = useMemo(() => {
+    const firstUnreadUpdatesByGroup = useMemo(() => {
         const groupedEntries = Chapters.groupByDate(allUpdateEntries, 'fetchedAt');
 
-        const mangaIdByGroup = mapValues(
-            (groupEntries) => uniqBy('mangaId', groupEntries).map((entry) => entry.mangaId),
-            groupedEntries,
-        );
+        return Object.entries(groupedEntries).map(([date, entries]) => {
+            // Map preserves the order in which each manga first appeared in the feed.
+            const byManga = Map.groupBy(entries, (entry) => entry.mangaId);
+            const cards = Array.from(byManga.values(), (chapters) => {
+                const chapter = chapters.findLast((entry) => !entry.isRead) ?? chapters[0];
+                return { chapter, otherChapters: chapters.filter((entry) => entry !== chapter) };
+            });
 
-        const entriesByMangaByGroup = mapValues(
-            (entries) => Object.groupBy(entries!, (entry) => entry.mangaId),
-            groupedEntries,
-        );
-
-        const firstUnreadEntryByMangaByGroup = mapValues(
-            (entriesByManga) =>
-                mapValues(
-                    (mangaEntries) => [mangaEntries!.findLast((entry) => !entry.isRead) ?? mangaEntries![0]],
-                    entriesByManga,
-                ),
-            entriesByMangaByGroup,
-        );
-        const firstUnreadEntryByGroup = mapValues(
-            (firstUnreadEntryByManga) =>
-                Object.values(firstUnreadEntryByManga)
-                    .flat()
-                    .toSorted((a, b) => {
-                        const groupMangaIds = mangaIdByGroup[getDateString(epochToDate(Number(a.fetchedAt)))];
-
-                        return groupMangaIds.indexOf(a.mangaId) - groupMangaIds.indexOf(b.mangaId);
-                    }),
-            firstUnreadEntryByMangaByGroup,
-        );
-        const remainingEntriesByMangaByGroup = mapValues(
-            (entriesByManga) =>
-                mapValues(
-                    (mangaEntries) =>
-                        difference(
-                            mangaEntries!,
-                            firstUnreadEntryByMangaByGroup[
-                                getDateString(epochToDate(Number(mangaEntries![0].fetchedAt)))
-                            ]![mangaEntries![0].mangaId],
-                        ),
-                    entriesByManga,
-                ),
-            entriesByMangaByGroup,
-        );
-
-        return [Object.entries(firstUnreadEntryByGroup), remainingEntriesByMangaByGroup];
+            return [date, cards] as const;
+        });
     }, [allUpdateEntries]);
 
     const firstUnreadUpdatesGroupCounts = useMemo(
@@ -119,7 +81,7 @@ export const Updates: React.FC = () => {
     const computeFirstUnreadUpdateItemKey = VirtuosoUtil.useCreateGroupedComputeItemKey(
         firstUnreadUpdatesGroupCounts,
         useCallback((index) => firstUnreadUpdatesByGroup[index][VirtuosoUtil.GROUP], [firstUnreadUpdatesByGroup]),
-        useCallback((index) => firstUnreadUpdatesEntries[index].id, [firstUnreadUpdatesEntries]),
+        useCallback((index) => firstUnreadUpdatesEntries[index].chapter.id, [firstUnreadUpdatesEntries]),
     );
 
     const { ref: lastUpdateTimestampCompRef, height: lastUpdateTimestampCompHeight } = useElementSize();
@@ -199,14 +161,7 @@ export const Updates: React.FC = () => {
                 computeItemKey={computeFirstUnreadUpdateItemKey}
                 itemContent={(index) => (
                     <StyledGroupItemWrapper>
-                        <ChapterUpdateCard
-                            chapter={firstUnreadUpdatesEntries[index]}
-                            otherChapters={
-                                otherUpdatesByMangaByGroup[
-                                    getDateString(epochToDate(Number(firstUnreadUpdatesEntries[index].fetchedAt)))
-                                ][firstUnreadUpdatesEntries[index].mangaId]
-                            }
-                        />
+                        <ChapterUpdateCard {...firstUnreadUpdatesEntries[index]} />
                     </StyledGroupItemWrapper>
                 )}
             />
