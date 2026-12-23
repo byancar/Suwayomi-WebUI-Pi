@@ -6,6 +6,8 @@ This fork complements the original WebUI and does not replace it. [Suwayomi-Serv
 
 A [daily workflow](.github/workflows/sync-upstream.yml) keeps `master` in sync with the original repository and opens a pull request for review before upstream changes reach `release/orangepi`.
 
+The fork's Node.js LTS pin is fork-specific and must not be overwritten by upstream updates: `.nvmrc` and `package.json` (`engines.node`) keep the fork's chosen LTS line, and the [Orange Pi workflow](.github/workflows/orangepi.yml) reads it from `.nvmrc`.
+
 ## Orange Pi WebUI
 
 Open **About** in a published Pi build to see its release tag, revision and links to both forks. The server version is reported independently by the connected server.
