@@ -11,7 +11,7 @@ import { ErrorLink } from '@apollo/client/link/error';
 import { SetContextLink } from '@apollo/client/link/context';
 import type { ErrorLike, Observable } from '@apollo/client';
 import { ApolloClient, ApolloLink, CombinedGraphQLErrors, InMemoryCache, ServerError } from '@apollo/client';
-import { filter, firstValueFrom, from, map, switchMap } from 'rxjs';
+import { filter, firstValueFrom, from, map, switchMap, throwError } from 'rxjs';
 import UploadHttpLink from 'apollo-upload-client/UploadHttpLink.mjs';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import type { Client } from 'graphql-ws';
@@ -28,7 +28,7 @@ import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import type { RefreshAccessTokenMutation } from '@/lib/graphql/generated/graphql.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import type { ChapterNodeList } from '@/lib/graphql/generated/graphql-base.types.ts';
-import { getUniqueId } from '@/lib/HelperFunctions.ts';
+import { extractSignalAbortReason, getUniqueId } from '@/lib/HelperFunctions.ts';
 import { AppInitializer } from '@/base/AppInitializer.ts';
 
 const typePolicies: TypedTypePolicies = {
@@ -360,6 +360,12 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
             }
 
             if (!CombinedGraphQLErrors.is(error)) {
+                const signal = operation.getContext().fetchOptions?.signal;
+
+                if (signal?.aborted) {
+                    return throwError(() => extractSignalAbortReason(signal) ?? error);
+                }
+
                 return undefined;
             }
 
@@ -390,6 +396,22 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
         return new UploadHttpLink({ uri: () => this.getBaseUrl() });
     }
 
+    private createTimeoutLink() {
+        return new SetContextLink((context) => {
+            const defaultTimeoutSignal = AbortSignal.timeout(context.suwayomi?.timeout ?? BaseClient.TIMEOUT);
+
+            return {
+                ...context,
+                fetchOptions: {
+                    ...context.fetchOptions,
+                    signal: context.fetchOptions?.signal
+                        ? AbortSignal.any([context.fetchOptions?.signal, defaultTimeoutSignal])
+                        : defaultTimeoutSignal,
+                },
+            };
+        });
+    }
+
     private createWSLink() {
         return new GraphQLWsLink(this.wsClient);
     }
@@ -408,6 +430,7 @@ export class GraphQLClient extends BaseClient<ApolloClient, ApolloClient.Options
                 this.createErrorLink(),
                 this.createAuthLink(),
                 removeTypenameLink,
+                this.createTimeoutLink(),
                 this.createUploadLink(),
             ]),
         );
